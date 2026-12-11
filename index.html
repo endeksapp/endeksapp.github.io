@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endeks — Elektrik Fatura Hesabı &amp; Teknik Araçlar</title>
+  <meta name="description" content="Elektrik faturası hesaplama, 3.000 kWh yıllık takip, sayaç ışığından anlık watt ölçümü, kablo kesiti, akü süresi ve Ohm kanunu. %100 internetsiz.">
+  <style>
+    :root {
+      --bg: #0B0D12;
+      --surface: #14161D;
+      --border: #262A36;
+      --yellow: #FFCF1A;
+      --blue: #2557A7;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top-bar { height: 4px; background: var(--yellow); width: 100%; }
+    .container { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
+    .logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--yellow);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo svg { width: 32px; height: 32px; }
+    .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 13px; color: var(--muted); }
+    .lang-switch { display: flex; gap: 8px; }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--yellow); color: #14161D; border-color: var(--yellow); }
+    .hero { margin-bottom: 40px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.18; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
+    .hero p { font-size: 17px; color: var(--muted); max-width: 640px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #E5E7EB;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #FFFFFF; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--yellow); color: #14161D; }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .disclaimer {
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <div class="container">
+    <header>
+      <a class="brand" href="./">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+            <rect x="64" y="64" width="384" height="384" rx="92" fill="#14161D"/>
+            <polygon points="274,132 190,262 248,262 232,334 322,226 264,226" fill="#FFCF1A"/>
+            <rect x="172" y="360" width="168" height="32" rx="16" fill="#FFCF1A"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Endeks</div>
+          <div class="brand-sub" id="sub-tr">Elektrik Fatura Hesabı &amp; Teknik Araçlar</div>
+          <div class="brand-sub hidden" id="sub-en">Electric Bill &amp; Meter Tools</div>
+        </div>
+      </a>
+      <div class="lang-switch">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">Türkçe</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <!-- TURKISH -->
+    <main id="content-tr">
+      <section class="hero">
+        <h1>Faturanı gelmeden hesapla, tüketimini kontrol et.</h1>
+        <p>Endeks; aylık elektrik faturası tahmini, yıllık 3.000 kWh takibi, sayaç ışığından anlık watt ölçümü ve saha elektrik hesaplamalarını tek uygulamada, tamamen internetsiz sunar.</p>
+        <div class="badge-row">
+          <span class="badge">%100 İnternetsiz</span>
+          <span class="badge">Kayıt Gerektirmez</span>
+          <span class="badge">Veriler Sadece Cihazında</span>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Fatura &amp; Kademe Hesabı</h3>
+          <p>Cihaz listesi veya sayaç kWh girişiyle 1. ve 2. kademe ayrımını kuruşu kuruşuna görün.</p>
+        </div>
+        <div class="card">
+          <h3>3.000 kWh Radarı &amp; Otopsi</h3>
+          <p>Aylık faturalarınızı kaydedin; gün farkı, tüketim artışı ve birim fiyat etkisini net ayırın.</p>
+        </div>
+        <div class="card">
+          <h3>Sayaç Nabzı (Anlık Watt)</h3>
+          <p>Dijital sayacın kırmızı ışığı yandıkça dokunarak evin o an kaç watt çektiğini ölçün.</p>
+        </div>
+        <div class="card">
+          <h3>Akıllı Ev Profili</h3>
+          <p>Son faturanızı ve evdeki cihazları seçin; olası tüketim dağılımı saniyeler içinde kurulsun.</p>
+        </div>
+        <div class="card">
+          <h3>Kablo Kesiti &amp; Gerilim Düşümü</h3>
+          <p>DC ve AC tek faz hatlar için bakır/alüminyum kesit (mm² / AWG) ve hat sonu gerilimi hesaplayın.</p>
+        </div>
+        <div class="card">
+          <h3>Priz Yükü, Akü &amp; Ohm Kanunu</h3>
+          <p>16A sigorta doluluğunu kontrol edin, kesinti akü süresini ve Ohm kanunu değerlerini hesaplayın.</p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <a class="btn btn-primary" href="./privacy.html">Gizlilik Politikası</a>
+        <a class="btn btn-secondary" href="mailto:endeks.support@gmail.com">Destek: endeks.support@gmail.com</a>
+      </section>
+
+      <footer class="disclaimer">
+        <p><strong>Yasal Uyarı:</strong> Endeks, EPDK veya herhangi bir elektrik dağıtım ya da tedarik şirketinin resmi uygulaması değildir. Uygulamadaki tarife, fatura ve teknik hesaplamalar yalnızca bilgilendirme ve tahmin amaçlıdır; kalıcı elektrik tesisatı için yetkili elektrikçiye ve yürürlükteki yönetmeliklere başvurun.</p>
+        <p style="margin-top: 10px;">© 2026 Endeks · Paket: com.endeksapp.kwh</p>
+      </footer>
+    </main>
+
+    <!-- ENGLISH -->
+    <main id="content-en" class="hidden">
+      <section class="hero">
+        <h1>Track your power, master your electric bill.</h1>
+        <p>Endeks brings together monthly electricity bill estimation, annual kWh budget tracking, live meter-LED watt measurement, and electrical field calculators — 100% offline.</p>
+        <div class="badge-row">
+          <span class="badge">100% Offline</span>
+          <span class="badge">No Account Required</span>
+          <span class="badge">Local-Only Storage</span>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Bill &amp; Tier Estimator</h3>
+          <p>Estimate monthly electricity costs from your appliance list or direct kWh meter readings.</p>
+        </div>
+        <div class="card">
+          <h3>Bill Autopsy &amp; Annual Radar</h3>
+          <p>Log monthly bills to separate billing-day shifts, daily usage changes, and unit rate differences.</p>
+        </div>
+        <div class="card">
+          <h3>Live Meter Pulse</h3>
+          <p>Tap in sync with your digital electric meter's blinking LED (imp/kWh) to measure live wattage.</p>
+        </div>
+        <div class="card">
+          <h3>Smart Home Profile</h3>
+          <p>Enter your monthly bill or kWh and auto-generate a realistic household appliance breakdown.</p>
+        </div>
+        <div class="card">
+          <h3>Wire Gauge &amp; Voltage Drop</h3>
+          <p>Calculate copper/aluminum IEC (mm²) &amp; AWG wire size and voltage drop for DC and AC circuits.</p>
+        </div>
+        <div class="card">
+          <h3>Breaker Load, Battery &amp; Ohm's Law</h3>
+          <p>Check circuit breaker utilization, estimate battery backup runtime, and solve Ohm's law instantly.</p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <a class="btn btn-primary" href="./privacy.html">Privacy Policy</a>
+        <a class="btn btn-secondary" href="mailto:endeks.support@gmail.com">Support: endeks.support@gmail.com</a>
+      </section>
+
+      <footer class="disclaimer">
+        <p><strong>Disclaimer:</strong> Endeks is an independent utility app and is not affiliated with any government energy regulator or utility provider. All bill and engineering calculations are estimates for informational use only; always follow local electrical codes and consult a licensed electrician for permanent installations.</p>
+        <p style="margin-top: 10px;">© 2026 Endeks · Package: com.endeksapp.kwh</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.getElementById('content-tr').classList.toggle('hidden', lang !== 'tr');
+      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
+      document.getElementById('sub-tr').classList.toggle('hidden', lang !== 'tr');
+      document.getElementById('sub-en').classList.toggle('hidden', lang !== 'en');
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.documentElement.lang = lang;
+    }
+  </script>
+</body>
+</html>
