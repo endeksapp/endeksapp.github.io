@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gizlilik Politikası — Endeks</title>
+  <link rel="icon" type="image/png" href="app_icon.png" />
   <style>
     :root {
       --bg: #070b14;
       --surface: #0f1626;
       --surface-hover: #151f36;
       --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(250, 204, 21, 0.35);
+      --border-accent: rgba(250, 204, 21, 0.38);
       --text: #f3f6fc;
       --muted: #94a3b8;
       --accent: #facc15;
@@ -59,16 +60,13 @@
       font-size: 1.05rem;
     }
 
-    .brand-icon {
+    .brand-img {
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      display: grid;
-      place-items: center;
-      color: #070b14;
-      font-weight: 800;
-      font-size: 0.9rem;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
     }
 
     .nav-actions {
@@ -204,8 +202,8 @@
       display: inline-block;
       font-size: 0.78rem;
       color: var(--accent);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      background: var(--accent-soft);
+      border: 1px solid rgba(250, 204, 21, 0.28);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 14px;
@@ -287,7 +285,7 @@
   <header>
     <div class="nav-wrap">
       <a href="index.html" class="brand">
-        <span class="brand-icon">⚡</span>
+        <img src="app_icon.png" alt="Endeks" class="brand-img" />
         <span>Endeks</span>
       </a>
 
@@ -398,6 +396,14 @@
         menuBtn.classList.remove('open');
         menuBtn.setAttribute('aria-expanded', 'false');
       });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        drawer.classList.remove('open');
+        menuBtn.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
     });
 
     function setLang(lang) {
