@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Endeks — Elektrik Faturası & Saha Aracı</title>
   <meta name="description" content="İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, sayaç nabzı ve elektrikçi saha araçları." />
+  <link rel="icon" type="image/png" href="app_icon.png" />
   <style>
     :root {
       --bg: #070b14;
       --surface: #0f1626;
       --surface-hover: #151f36;
       --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(245, 158, 11, 0.35);
+      --border-accent: rgba(250, 204, 21, 0.38);
       --text: #f3f6fc;
       --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.14);
       --red-led: #ef4444;
       --green: #10b981;
       --radius: 16px;
@@ -35,7 +36,6 @@
       flex-direction: column;
     }
 
-    /* Arka plan yumuşak ışık efekti */
     .bg-glow {
       position: fixed;
       top: -180px;
@@ -43,7 +43,7 @@
       transform: translateX(-50%);
       width: 680px;
       height: 420px;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.13) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%);
       filter: blur(40px);
       pointer-events: none;
       z-index: 0;
@@ -55,7 +55,6 @@
       100% { transform: translateX(-50%) translateY(24px) scale(1.06); }
     }
 
-    /* Üst Menü */
     header {
       position: sticky;
       top: 0;
@@ -86,17 +85,13 @@
       letter-spacing: -0.02em;
     }
 
-    .brand-icon {
+    .brand-img {
       width: 32px;
       height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      display: grid;
-      place-items: center;
-      color: #070b14;
-      font-weight: 800;
-      font-size: 0.95rem;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
     }
 
     .nav-actions {
@@ -105,7 +100,6 @@
       gap: 10px;
     }
 
-    /* TR / EN Seçici */
     .lang-switch {
       display: inline-flex;
       background: var(--surface);
@@ -131,7 +125,6 @@
       color: #070b14;
     }
 
-    /* 3 Çizgi Menü Butonu */
     .menu-btn {
       width: 40px;
       height: 40px;
@@ -165,7 +158,6 @@
     .menu-btn.open span:nth-child(2) { opacity: 0; }
     .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-    /* Açılır Çekmece Menü */
     .drawer {
       max-height: 0;
       overflow: hidden;
@@ -206,7 +198,6 @@
       color: var(--accent);
     }
 
-    /* Ana İçerik */
     main {
       position: relative;
       z-index: 1;
@@ -217,7 +208,6 @@
       padding: 56px 20px 64px;
     }
 
-    /* Hero Alanı */
     .hero {
       text-align: center;
       max-width: 720px;
@@ -237,7 +227,6 @@
       margin-bottom: 22px;
     }
 
-    /* Sayaç LED Yanıp Sönme Animasyonu */
     .led-dot {
       width: 8px;
       height: 8px;
@@ -261,7 +250,7 @@
     }
 
     .gradient-text {
-      background: linear-gradient(90deg, #fbbf24, #f97316, #34d399);
+      background: linear-gradient(90deg, #fef08a, #facc15, #34d399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -294,12 +283,12 @@
     .btn-primary {
       background: var(--accent);
       color: #070b14;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.22);
     }
 
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.38);
+      box-shadow: 0 12px 30px rgba(250, 204, 21, 0.36);
     }
 
     .btn-secondary {
@@ -314,7 +303,6 @@
       background: var(--surface-hover);
     }
 
-    /* Özellik Rozetleri */
     .trust-strip {
       display: flex;
       justify-content: center;
@@ -332,7 +320,6 @@
       border-radius: 8px;
     }
 
-    /* Özellik Kartları */
     .section-title {
       font-size: 1.45rem;
       letter-spacing: -0.02em;
@@ -389,7 +376,6 @@
       font-size: 0.9rem;
     }
 
-    /* Scroll Görünme Animasyonu */
     .reveal {
       opacity: 0;
       transform: translateY(18px);
@@ -401,7 +387,6 @@
       transform: translateY(0);
     }
 
-    /* Alt Bilgi (Footer) */
     footer {
       position: relative;
       z-index: 1;
@@ -454,7 +439,7 @@
   <header>
     <div class="nav-wrap">
       <a href="index.html" class="brand">
-        <span class="brand-icon">⚡</span>
+        <img src="app_icon.png" alt="Endeks" class="brand-img" />
         <span>Endeks</span>
       </a>
 
@@ -559,14 +544,13 @@
 
   <footer>
     <div class="footer-wrap">
-      <!-- İleride çatı marka açtığında sadece burayı "© 2026 YLN Apps" yapabilirsin -->
       <div class="footer-copy" data-tr="© 2026 Endeks. Tüm hakları saklıdır." data-en="© 2026 Endeks. All rights reserved.">© 2026 Endeks. Tüm hakları saklıdır.</div>
 
       <div class="footer-links">
         <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
         <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
         <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener">Google Play</a>
-        <a href="mailto:iletisim@ornek.com" data-tr="İletişim" data-en="Contact">İletişim</a>
+        <a href="mailto:endeks.support@gmail.com" data-tr="İletişim" data-en="Contact">İletişim</a>
       </div>
     </div>
   </footer>
@@ -623,7 +607,6 @@
       setLang(finalLang);
     })();
 
-    // Scroll animasyonu (güvenli yedekli)
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
