@@ -1,248 +1,642 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Endeks — Elektrik Fatura Hesabı &amp; Teknik Araçlar</title>
-  <meta name="description" content="Elektrik faturası hesaplama, 3.000 kWh yıllık takip, sayaç ışığından anlık watt ölçümü, kablo kesiti, akü süresi ve Ohm kanunu. %100 internetsiz.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Endeks — Elektrik Faturası & Saha Aracı</title>
+  <meta name="description" content="İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, sayaç nabzı ve elektrikçi saha araçları." />
   <style>
     :root {
-      --bg: #0B0D12;
-      --surface: #14161D;
-      --border: #262A36;
-      --yellow: #FFCF1A;
-      --blue: #2557A7;
-      --text: #F3F4F6;
-      --muted: #9CA3AF;
+      --bg: #070b14;
+      --surface: #0f1626;
+      --surface-hover: #151f36;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(245, 158, 11, 0.35);
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --red-led: #ef4444;
+      --green: #10b981;
+      --radius: 16px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .top-bar { height: 4px; background: var(--yellow); width: 100%; }
-    .container { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
+
+    /* Arka plan yumuşak ışık efekti */
+    .bg-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%);
+      filter: blur(40px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientFloat 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientFloat {
+      0% { transform: translateX(-50%) translateY(0) scale(1); }
+      100% { transform: translateX(-50%) translateY(24px) scale(1.06); }
+    }
+
+    /* Üst Menü */
     header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 48px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
-    .logo {
-      width: 52px; height: 52px; border-radius: 14px;
-      background: var(--yellow);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
     }
-    .logo svg { width: 32px; height: 32px; }
-    .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 13px; color: var(--muted); }
-    .lang-switch { display: flex; gap: 8px; }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      color: #070b14;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* TR / EN Seçici */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
     .lang-btn {
-      background: var(--surface);
+      border: none;
+      background: transparent;
       color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #070b14;
+    }
+
+    /* 3 Çizgi Menü Butonu */
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+
+    .menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; }
+    .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Açılır Çekmece Menü */
+    .drawer {
+      max-height: 0;
+      overflow: hidden;
+      background: rgba(11, 17, 31, 0.96);
+      border-bottom: 1px solid transparent;
+      transition: max-height 0.3s ease, border-color 0.3s ease;
+    }
+
+    .drawer.open {
+      max-height: 320px;
+      border-bottom-color: var(--border);
+    }
+
+    .drawer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .drawer a:hover {
+      background: var(--surface-hover);
+      color: var(--accent);
+    }
+
+    /* Ana İçerik */
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 56px 20px 64px;
+    }
+
+    /* Hero Alanı */
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 64px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .lang-btn.active { background: var(--yellow); color: #14161D; border-color: var(--yellow); }
-    .hero { margin-bottom: 40px; }
-    .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.18; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
-    .hero p { font-size: 17px; color: var(--muted); max-width: 640px; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .badge {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #E5E7EB;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 22px;
     }
+
+    /* Sayaç LED Yanıp Sönme Animasyonu */
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-led);
+      box-shadow: 0 0 10px var(--red-led);
+      animation: ledBlink 1.8s infinite ease-in-out;
+    }
+
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      45% { opacity: 0.25; transform: scale(0.82); }
+      55% { opacity: 1; transform: scale(1.15); }
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fbbf24, #f97316, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      margin-bottom: 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary, .btn-secondary {
+      text-decoration: none;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    /* Özellik Rozetleri */
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .trust-chip {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    /* Özellik Kartları */
+    .section-title {
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
-      margin-bottom: 44px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #FFFFFF; }
-    .card p { font-size: 14px; color: var(--muted); }
-    .actions {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      padding: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 36px;
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-    .btn {
-      display: inline-block;
-      padding: 11px 20px;
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      margin-bottom: 14px;
     }
-    .btn-primary { background: var(--yellow); color: #14161D; }
-    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .disclaimer {
-      font-size: 13px;
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
       color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
+      font-size: 0.9rem;
     }
-    .hidden { display: none; }
+
+    /* Scroll Görünme Animasyonu */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Alt Bilgi (Footer) */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.9);
+      padding: 28px 20px;
+    }
+
+    .footer-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-glow, .led-dot { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar"></div>
-  <div class="container">
-    <header>
-      <a class="brand" href="./">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-            <rect x="64" y="64" width="384" height="384" rx="92" fill="#14161D"/>
-            <polygon points="274,132 190,262 248,262 232,334 322,226 264,226" fill="#FFCF1A"/>
-            <rect x="172" y="360" width="168" height="32" rx="16" fill="#FFCF1A"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-name">Endeks</div>
-          <div class="brand-sub" id="sub-tr">Elektrik Fatura Hesabı &amp; Teknik Araçlar</div>
-          <div class="brand-sub hidden" id="sub-en">Electric Bill &amp; Meter Tools</div>
-        </div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span>Endeks</span>
       </a>
-      <div class="lang-switch">
-        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">Türkçe</button>
-        <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="btn-tr" class="lang-btn active" type="button" onclick="setLang('tr')">TR</button>
+          <button id="btn-en" class="lang-btn" type="button" onclick="setLang('en')">EN</button>
+        </div>
+
+        <button id="menu-btn" class="menu-btn" type="button" aria-label="Menü" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
-    </header>
+    </div>
 
-    <!-- TURKISH -->
-    <main id="content-tr">
-      <section class="hero">
-        <h1>Faturanı gelmeden hesapla, tüketimini kontrol et.</h1>
-        <p>Endeks; aylık elektrik faturası tahmini, yıllık 3.000 kWh takibi, sayaç ışığından anlık watt ölçümü ve saha elektrik hesaplamalarını tek uygulamada, tamamen internetsiz sunar.</p>
-        <div class="badge-row">
-          <span class="badge">%100 İnternetsiz</span>
-          <span class="badge">Kayıt Gerektirmez</span>
-          <span class="badge">Veriler Sadece Cihazında</span>
-        </div>
-      </section>
+    <nav id="drawer" class="drawer" aria-label="Ana Menü">
+      <div class="drawer-inner">
+        <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
+        <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
+        <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'de Görüntüle ↗" data-en="View on Google Play ↗">Google Play'de Görüntüle ↗</a>
+        <a href="mailto:iletisim@ornek.com" data-tr="İletişim" data-en="Contact">İletişim</a>
+      </div>
+    </nav>
+  </header>
 
-      <section class="grid">
-        <div class="card">
-          <h3>Fatura &amp; Kademe Hesabı</h3>
-          <p>Cihaz listesi veya sayaç kWh girişiyle 1. ve 2. kademe ayrımını kuruşu kuruşuna görün.</p>
-        </div>
-        <div class="card">
-          <h3>3.000 kWh Radarı &amp; Otopsi</h3>
-          <p>Aylık faturalarınızı kaydedin; gün farkı, tüketim artışı ve birim fiyat etkisini net ayırın.</p>
-        </div>
-        <div class="card">
-          <h3>Sayaç Nabzı (Anlık Watt)</h3>
-          <p>Dijital sayacın kırmızı ışığı yandıkça dokunarak evin o an kaç watt çektiğini ölçün.</p>
-        </div>
-        <div class="card">
-          <h3>Akıllı Ev Profili</h3>
-          <p>Son faturanızı ve evdeki cihazları seçin; olası tüketim dağılımı saniyeler içinde kurulsun.</p>
-        </div>
-        <div class="card">
-          <h3>Kablo Kesiti &amp; Gerilim Düşümü</h3>
-          <p>DC ve AC tek faz hatlar için bakır/alüminyum kesit (mm² / AWG) ve hat sonu gerilimi hesaplayın.</p>
-        </div>
-        <div class="card">
-          <h3>Priz Yükü, Akü &amp; Ohm Kanunu</h3>
-          <p>16A sigorta doluluğunu kontrol edin, kesinti akü süresini ve Ohm kanunu değerlerini hesaplayın.</p>
-        </div>
-      </section>
+  <main>
+    <section class="hero reveal visible">
+      <div class="status-pill">
+        <span class="led-dot" aria-hidden="true"></span>
+        <span data-tr="%100 İnternetsiz • Reklamsız • Kayıt Yok" data-en="100% Offline • Ad-Free • No Sign-Up">%100 İnternetsiz • Reklamsız • Kayıt Yok</span>
+      </div>
 
-      <section class="actions">
-        <a class="btn btn-primary" href="./privacy.html">Gizlilik Politikası</a>
-        <a class="btn btn-secondary" href="mailto:endeks.support@gmail.com">Destek: endeks.support@gmail.com</a>
-      </section>
+      <h1>
+        <span data-tr="Elektrik Faturanı ve" data-en="Control Your Electricity">Elektrik Faturanı ve</span><br />
+        <span class="gradient-text" data-tr="Tüketimini Saniyeler İçinde Çöz." data-en="Bill & Meter in Seconds.">Tüketimini Saniyeler İçinde Çöz.</span>
+      </h1>
 
-      <footer class="disclaimer">
-        <p><strong>Yasal Uyarı:</strong> Endeks, EPDK veya herhangi bir elektrik dağıtım ya da tedarik şirketinin resmi uygulaması değildir. Uygulamadaki tarife, fatura ve teknik hesaplamalar yalnızca bilgilendirme ve tahmin amaçlıdır; kalıcı elektrik tesisatı için yetkili elektrikçiye ve yürürlükteki yönetmeliklere başvurun.</p>
-        <p style="margin-top: 10px;">© 2026 Endeks · Paket: com.endeksapp.kwh</p>
-      </footer>
-    </main>
+      <p data-tr="Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura otopsisi ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında."
+         data-en="Instant Watt measurement from meter LED pulses, annual consumption tracking, bill breakdown, and practical electrical field tools in one fast Android app.">
+        Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura otopsisi ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında.
+      </p>
 
-    <!-- ENGLISH -->
-    <main id="content-en" class="hidden">
-      <section class="hero">
-        <h1>Track your power, master your electric bill.</h1>
-        <p>Endeks brings together monthly electricity bill estimation, annual kWh budget tracking, live meter-LED watt measurement, and electrical field calculators — 100% offline.</p>
-        <div class="badge-row">
-          <span class="badge">100% Offline</span>
-          <span class="badge">No Account Required</span>
-          <span class="badge">Local-Only Storage</span>
-        </div>
-      </section>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'den İndir" data-en="Get it on Google Play">Google Play'den İndir</a>
+        <a class="btn-secondary" href="#ozellikler" data-tr="Özellikleri İncele" data-en="Explore Features">Özellikleri İncele</a>
+      </div>
 
-      <section class="grid">
-        <div class="card">
-          <h3>Bill &amp; Tier Estimator</h3>
-          <p>Estimate monthly electricity costs from your appliance list or direct kWh meter readings.</p>
-        </div>
-        <div class="card">
-          <h3>Bill Autopsy &amp; Annual Radar</h3>
-          <p>Log monthly bills to separate billing-day shifts, daily usage changes, and unit rate differences.</p>
-        </div>
-        <div class="card">
-          <h3>Live Meter Pulse</h3>
-          <p>Tap in sync with your digital electric meter's blinking LED (imp/kWh) to measure live wattage.</p>
-        </div>
-        <div class="card">
-          <h3>Smart Home Profile</h3>
-          <p>Enter your monthly bill or kWh and auto-generate a realistic household appliance breakdown.</p>
-        </div>
-        <div class="card">
-          <h3>Wire Gauge &amp; Voltage Drop</h3>
-          <p>Calculate copper/aluminum IEC (mm²) &amp; AWG wire size and voltage drop for DC and AC circuits.</p>
-        </div>
-        <div class="card">
-          <h3>Breaker Load, Battery &amp; Ohm's Law</h3>
-          <p>Check circuit breaker utilization, estimate battery backup runtime, and solve Ohm's law instantly.</p>
-        </div>
-      </section>
+      <div class="trust-strip">
+        <span class="trust-chip" data-tr="Veri Toplamaz" data-en="Zero Data Collection">Veri Toplamaz</span>
+        <span class="trust-chip" data-tr="Hızlı & Hafif" data-en="Fast & Lightweight">Hızlı & Hafif</span>
+        <span class="trust-chip" data-tr="TR / EN Destekli" data-en="TR / EN Support">TR / EN Destekli</span>
+      </div>
+    </section>
 
-      <section class="actions">
-        <a class="btn btn-primary" href="./privacy.html">Privacy Policy</a>
-        <a class="btn btn-secondary" href="mailto:endeks.support@gmail.com">Support: endeks.support@gmail.com</a>
-      </section>
+    <section id="ozellikler">
+      <h2 class="section-title reveal" data-tr="Öne Çıkan Araçlar" data-en="Key Features">Öne Çıkan Araçlar</h2>
+      <p class="section-sub reveal" data-tr="Karmaşık grafikler yok. Sadece sahada ve evde gerçekten işe yarayan net hesaplar." data-en="No clutter. Just fast, accurate calculations for home and field work.">
+        Karmaşık grafikler yok. Sadece sahada ve evde gerçekten işe yarayan net hesaplar.
+      </p>
 
-      <footer class="disclaimer">
-        <p><strong>Disclaimer:</strong> Endeks is an independent utility app and is not affiliated with any government energy regulator or utility provider. All bill and engineering calculations are estimates for informational use only; always follow local electrical codes and consult a licensed electrician for permanent installations.</p>
-        <p style="margin-top: 10px;">© 2026 Endeks · Package: com.endeksapp.kwh</p>
-      </footer>
-    </main>
-  </div>
+      <div class="grid">
+        <div class="card reveal">
+          <div class="card-icon">🔴</div>
+          <h3 data-tr="Sayaç Nabzı" data-en="Meter Pulse">Sayaç Nabzı</h3>
+          <p data-tr="Dijital sayacın kırmızı LED ışığına birkaç kez dokunarak evdeki anlık Watt tüketimini ve saatlik maliyeti ölç."
+             data-en="Tap along with your digital meter's red LED pulse to measure live Watt consumption and hourly cost.">
+            Dijital sayacın kırmızı LED ışığına birkaç kez dokunarak evdeki anlık Watt tüketimini ve saatlik maliyeti ölç.
+          </p>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">📊</div>
+          <h3 data-tr="Fatura & Kademe Radarı" data-en="Bill & Tier Radar">Fatura & Kademe Radarı</h3>
+          <p data-tr="Aylık faturanı, 1. ve 2. kademe geçişlerini ve yıllık 3.000 kWh sınırına ne kadar yakın olduğunu anında gör."
+             data-en="Simulate monthly bills, tier thresholds, and compare month-over-month usage differences clearly.">
+            Aylık faturanı, 1. ve 2. kademe geçişlerini ve yıllık 3.000 kWh sınırına ne kadar yakın olduğunu anında gör.
+          </p>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">🧰</div>
+          <h3 data-tr="Elektrikçi Saha Araçları" data-en="Electrical Field Tools">Elektrikçi Saha Araçları</h3>
+          <p data-tr="Kablo kesiti ve gerilim düşümü (mm²/AWG), priz/sigorta yükü, akü çalışma süresi ve Ohm kanunu hesapları."
+             data-en="Wire gauge & voltage drop (mm²/AWG), breaker/socket load, battery runtime, and Ohm's law calculators.">
+            Kablo kesiti ve gerilim düşümü (mm²/AWG), priz/sigorta yükü, akü çalışma süresi ve Ohm kanunu hesapları.
+          </p>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">🔒</div>
+          <h3 data-tr="Tam Gizlilik" data-en="Complete Privacy">Tam Gizlilik</h3>
+          <p data-tr="İnternet bağlantısı istemez, reklam göstermez ve tüm hesaplamalar yalnızca kendi telefonunda kalır."
+             data-en="Works fully offline with zero ads and zero tracking. Everything stays strictly on your device.">
+            İnternet bağlantısı istemez, reklam göstermez ve tüm hesaplamalar yalnızca kendi telefonunda kalır.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-wrap">
+      <!-- İleride çatı marka açtığında sadece burayı "© 2026 YLN Apps" yapabilirsin -->
+      <div class="footer-copy" data-tr="© 2026 Endeks. Tüm hakları saklıdır." data-en="© 2026 Endeks. All rights reserved.">© 2026 Endeks. Tüm hakları saklıdır.</div>
+
+      <div class="footer-links">
+        <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
+        <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
+        <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener">Google Play</a>
+        <a href="mailto:iletisim@ornek.com" data-tr="İletişim" data-en="Contact">İletişim</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
+    const menuBtn = document.getElementById('menu-btn');
+    const drawer = document.getElementById('drawer');
+
+    menuBtn.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('open');
+      menuBtn.classList.toggle('open', isOpen);
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    drawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        menuBtn.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        drawer.classList.remove('open');
+        menuBtn.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
     function setLang(lang) {
-      document.getElementById('content-tr').classList.toggle('hidden', lang !== 'tr');
-      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
-      document.getElementById('sub-tr').classList.toggle('hidden', lang !== 'tr');
-      document.getElementById('sub-en').classList.toggle('hidden', lang !== 'en');
+      document.documentElement.lang = lang;
       document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-      document.documentElement.lang = lang;
+
+      document.title = lang === 'en'
+        ? 'Endeks — Electricity Bill & Electrical Tools'
+        : 'Endeks — Elektrik Faturası & Saha Aracı';
+
+      document.querySelectorAll('[data-tr]').forEach(el => {
+        el.textContent = el.getAttribute('data-' + lang);
+      });
+
+      try { localStorage.setItem('endeks_lang', lang); } catch (e) {}
+    }
+
+    (function initLang() {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get('lang');
+      let saved = null;
+      try { saved = localStorage.getItem('endeks_lang'); } catch (e) {}
+      const browserLang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+      const finalLang = (urlLang === 'en' || urlLang === 'tr') ? urlLang : (saved || browserLang);
+      setLang(finalLang);
+    })();
+
+    // Scroll animasyonu (güvenli yedekli)
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 60);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      reveals.forEach(el => observer.observe(el));
+    } else {
+      reveals.forEach(el => el.classList.add('visible'));
     }
   </script>
 </body>
