@@ -6,6 +6,36 @@
   <title>Gizlilik Politikası — Endeks</title>
   <link rel="icon" type="image/png" href="app_icon.png" />
   <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Sadece Gizlilik Politikası metni ve e-posta adresi kopyalanabilsin */
+.policy-card,
+a.inline-link {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button:focus,
+a:focus {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
     :root {
       --bg: #070b14;
       --surface: #0f1626;
