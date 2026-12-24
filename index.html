@@ -422,11 +422,12 @@ a:focus-visible {
     }
 
     .card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       background: var(--accent-soft);
       color: var(--accent);
+      border: 1px solid transparent;
       display: grid;
       place-items: center;
       margin-bottom: 14px;
@@ -434,6 +435,42 @@ a:focus-visible {
 
     .card-icon svg {
       display: block;
+    }
+
+    .card-pulse .card-icon {
+      background: rgba(244, 63, 94, 0.14);
+      color: #f43f5e;
+      border-color: rgba(244, 63, 94, 0.22);
+    }
+    .card-pulse:hover {
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+
+    .card-bill .card-icon {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+    .card-bill:hover {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .card-tools .card-icon {
+      background: rgba(167, 139, 250, 0.14);
+      color: #a78bfa;
+      border-color: rgba(167, 139, 250, 0.22);
+    }
+    .card-tools:hover {
+      border-color: rgba(167, 139, 250, 0.38);
+    }
+
+    .card-privacy .card-icon {
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.22);
+    }
+    .card-privacy:hover {
+      border-color: rgba(16, 185, 129, 0.38);
     }
 
     .card h3 {
@@ -669,7 +706,7 @@ a:focus-visible {
 
   <header>
     <div class="nav-wrap">
-      <a href="/" class="brand">
+      <a href="https://endeksapp.github.io/" class="brand">
         <img src="app_icon.png" alt="Endeks" class="brand-img" />
         <span>Endeks</span>
       </a>
@@ -742,7 +779,7 @@ a:focus-visible {
       </p>
 
       <div class="grid">
-        <div class="card reveal">
+        <div class="card card-pulse reveal">
           <div class="card-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
@@ -755,7 +792,7 @@ a:focus-visible {
           </p>
         </div>
 
-        <div class="card reveal">
+        <div class="card card-bill reveal">
           <div class="card-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 3v18h18" />
@@ -771,7 +808,7 @@ a:focus-visible {
           </p>
         </div>
 
-        <div class="card reveal">
+        <div class="card card-tools reveal">
           <div class="card-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
@@ -784,7 +821,7 @@ a:focus-visible {
           </p>
         </div>
 
-        <div class="card reveal">
+        <div class="card card-privacy reveal">
           <div class="card-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -838,6 +875,11 @@ a:focus-visible {
   </div>
 
   <script>
+    // Remove trailing /index.html from address bar if visited directly
+    if (window.location.protocol.startsWith('http') && /\/index\.html$/i.test(window.location.pathname) && history.replaceState) {
+      history.replaceState(null, '', window.location.pathname.replace(/\/index\.html$/i, '/') + window.location.search);
+    }
+
     const SUPPORT_EMAIL = 'endeks.support@gmail.com';
     const headerEl = document.querySelector('header');
     const menuBtn = document.getElementById('menu-btn');
