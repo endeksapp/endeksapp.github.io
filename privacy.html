@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gizlilik Politikası — Endeks</title>
+  <meta name="description" content="Endeks elektrik faturası karşılaştırma ve saha aracı uygulaması için gizlilik politikası. %100 internetsiz, reklamsız ve veri toplamaz." />
+  <link rel="canonical" href="https://endeksapp.github.io/privacy.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Endeks" />
+  <meta property="og:url" content="https://endeksapp.github.io/privacy.html" />
+  <meta property="og:title" content="Gizlilik Politikası — Endeks" />
+  <meta property="og:description" content="Endeks elektrik faturası karşılaştırma ve saha aracı uygulaması için gizlilik politikası. %100 internetsiz, reklamsız ve veri toplamaz." />
+  <meta property="og:image" content="https://endeksapp.github.io/app_icon.png" />
   <link rel="icon" type="image/png" href="app_icon.png" />
+  <link rel="apple-touch-icon" href="app_icon.png" />
   <style>
 * {
   box-sizing: border-box;
@@ -20,7 +29,8 @@ body {
 
 /* Sadece Gizlilik Politikası metni ve e-posta adresi kopyalanabilsin */
 .policy-card,
-a.inline-link {
+a.inline-link,
+.contact-email-text {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -41,15 +51,19 @@ a:focus-visible {
       --surface: #0f1626;
       --surface-hover: #151f36;
       --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(250, 204, 21, 0.38);
+      --border-accent: rgba(250, 204, 21, 0.36);
       --text: #f3f6fc;
       --muted: #94a3b8;
       --accent: #facc15;
-      --accent-soft: rgba(250, 204, 21, 0.14);
+      --accent-hover: #eab308;
+      --accent-soft: rgba(250, 204, 21, 0.12);
+      --green: #10b981;
       --radius: 16px;
+      --header-height: 68px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -57,15 +71,28 @@ a:focus-visible {
       color: var(--text);
       line-height: 1.7;
       min-height: 100vh;
+      padding-top: var(--header-height);
       display: flex;
       flex-direction: column;
     }
 
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 50;
-      background: rgba(7, 11, 20, 0.82);
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      z-index: 1000;
+      background: rgba(7, 11, 20, 0.84);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -73,8 +100,9 @@ a:focus-visible {
 
     .nav-wrap {
       max-width: 820px;
+      height: 100%;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -96,7 +124,7 @@ a:focus-visible {
       border-radius: 8px;
       object-fit: cover;
       display: block;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
     }
 
     .nav-actions {
@@ -164,16 +192,28 @@ a:focus-visible {
     .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
     .drawer {
-      max-height: 0;
-      overflow: hidden;
-      background: rgba(11, 17, 31, 0.96);
-      border-bottom: 1px solid transparent;
-      transition: max-height 0.3s ease, border-color 0.3s ease;
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(11, 17, 31, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      transform: translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
     }
 
     .drawer.open {
-      max-height: 280px;
-      border-bottom-color: var(--border);
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .drawer-inner {
@@ -199,7 +239,13 @@ a:focus-visible {
       color: var(--accent);
     }
 
+    section[id] {
+      scroll-margin-top: calc(var(--header-height) + 16px);
+    }
+
     main {
+      position: relative;
+      z-index: 1;
       flex: 1;
       max-width: 820px;
       width: 100%;
@@ -279,7 +325,10 @@ a:focus-visible {
     a.inline-link:hover { text-decoration: underline; }
 
     footer {
+      position: relative;
+      z-index: 1;
       border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.9);
       padding: 24px 20px;
     }
 
@@ -309,12 +358,176 @@ a:focus-visible {
     }
 
     .footer-links a:hover { color: var(--accent); }
+
+    /* Contact Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(4, 7, 15, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    .modal-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .contact-email-box {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .contact-email-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-btn-primary,
+    .modal-btn-secondary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .modal-btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.18);
+    }
+
+    .modal-btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(250, 204, 21, 0.28);
+    }
+
+    .modal-btn-primary.copied {
+      background: var(--green);
+      color: #052e1e;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .modal-btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .modal-btn-secondary:hover {
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #snow-canvas { display: none; }
+      .drawer, .modal-backdrop, .modal-card { transition: none; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <header>
     <div class="nav-wrap">
-      <a href="index.html" class="brand">
+      <a href="https://endeksapp.github.io/" class="brand">
         <img src="app_icon.png" alt="Endeks" class="brand-img" />
         <span>Endeks</span>
       </a>
@@ -325,22 +538,22 @@ a:focus-visible {
           <button id="btn-en" class="lang-btn" type="button" onclick="setLang('en')">EN</button>
         </div>
 
-        <button id="menu-btn" class="menu-btn" type="button" aria-label="Menü" aria-expanded="false">
+        <button id="menu-btn" class="menu-btn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="drawer">
           <span></span>
           <span></span>
           <span></span>
         </button>
       </div>
     </div>
-
-    <nav id="drawer" class="drawer" aria-label="Ana Menü">
-      <div class="drawer-inner">
-        <a href="index.html" data-tr="← Ana Sayfaya Dön" data-en="← Back to Home">← Ana Sayfaya Dön</a>
-        <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'de Görüntüle ↗" data-en="View on Google Play ↗">Google Play'de Görüntüle ↗</a>
-        <a href="mailto:endeks.support@gmail.com" data-tr="İletişim" data-en="Contact">İletişim</a>
-      </div>
-    </nav>
   </header>
+
+  <nav id="drawer" class="drawer" aria-label="Ana Menü" aria-hidden="true">
+    <div class="drawer-inner">
+      <a href="https://endeksapp.github.io/" data-tr="← Ana Sayfaya Dön" data-en="← Back to Home">← Ana Sayfaya Dön</a>
+      <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'de Görüntüle ↗" data-en="View on Google Play ↗">Google Play'de Görüntüle ↗</a>
+      <a href="mailto:endeks.support@gmail.com" data-contact-trigger data-tr="İletişim" data-en="Contact">İletişim</a>
+    </div>
+  </nav>
 
   <main>
     <div class="policy-card">
@@ -367,7 +580,7 @@ a:focus-visible {
         <p>Uygulama hiçbir yaş grubundan kişisel veri toplamadığı için 13 yaş altı kullanıcılar dâhil herkes için veri güvenliği açısından güvenlidir.</p>
 
         <h2>4. Değişiklikler ve İletişim</h2>
-        <p>Bu gizlilik politikasında gelecekte yapılacak güncellemeler bu sayfada yayınlanır. Sorularınız için geliştirici e-posta adresimizden bize ulaşabilirsiniz: <a class="inline-link" href="mailto:endeks.support@gmail.com">endeks.support@gmail.com</a></p>
+        <p>Bu gizlilik politikasında gelecekte yapılacak güncellemeler bu sayfada yayınlanır. Sorularınız için geliştirici e-posta adresimizden bize ulaşabilirsiniz: <a class="inline-link" href="mailto:endeks.support@gmail.com" data-contact-trigger>endeks.support@gmail.com</a></p>
       </article>
 
       <!-- ENGLISH CONTENT -->
@@ -393,7 +606,7 @@ a:focus-visible {
         <p>Because the app collects zero personal data from any user, it does not knowingly collect information from children under 13.</p>
 
         <h2>4. Changes & Contact</h2>
-        <p>Any future updates to this privacy policy will be posted on this page. If you have any questions, contact the developer at: <a class="inline-link" href="mailto:endeks.support@gmail.com">endeks.support@gmail.com</a></p>
+        <p>Any future updates to this privacy policy will be posted on this page. If you have any questions, contact the developer at: <a class="inline-link" href="mailto:endeks.support@gmail.com" data-contact-trigger>endeks.support@gmail.com</a></p>
       </article>
     </div>
   </main>
@@ -403,55 +616,228 @@ a:focus-visible {
       <div class="footer-copy" data-tr="© 2026 Endeks. Tüm hakları saklıdır." data-en="© 2026 Endeks. All rights reserved.">© 2026 Endeks. Tüm hakları saklıdır.</div>
 
       <div class="footer-links">
-        <a href="index.html" data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</a>
+        <a href="https://endeksapp.github.io/" data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</a>
         <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener">Google Play</a>
-        <a href="mailto:endeks.support@gmail.com" data-tr="İletişim" data-en="Contact">İletişim</a>
+        <a href="mailto:endeks.support@gmail.com" data-contact-trigger data-tr="İletişim" data-en="Contact">İletişim</a>
       </div>
     </div>
   </footer>
 
+  <div id="contact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="contact-modal-title" class="modal-title" data-tr="İletişim & Destek" data-en="Contact & Support">İletişim & Destek</h2>
+        <button id="contact-modal-close" class="modal-close" type="button" aria-label="Kapat">×</button>
+      </div>
+      <p class="modal-desc"
+         data-tr="Sorularınız, geri bildirimleriniz veya destek talepleriniz için bize doğrudan e-posta gönderebilirsiniz."
+         data-en="Send us an email directly for questions, feedback, or support requests.">
+        Sorularınız, geri bildirimleriniz veya destek talepleriniz için bize doğrudan e-posta gönderebilirsiniz.
+      </p>
+      <div class="contact-email-box">
+        <span class="contact-email-text">endeks.support@gmail.com</span>
+      </div>
+      <div class="modal-actions">
+        <button id="copy-email-btn" class="modal-btn-primary" type="button"
+                data-tr="E-posta Adresini Kopyala" data-en="Copy Email Address">E-posta Adresini Kopyala</button>
+        <a id="open-mail-btn" class="modal-btn-secondary" href="mailto:endeks.support@gmail.com?subject=Endeks%20Destek"
+           data-tr="E-posta Uygulamasında Aç" data-en="Open in Mail App">E-posta Uygulamasında Aç</a>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const SUPPORT_EMAIL = 'endeks.support@gmail.com';
+    const headerEl = document.querySelector('header');
     const menuBtn = document.getElementById('menu-btn');
     const drawer = document.getElementById('drawer');
+    const contactModal = document.getElementById('contact-modal');
+    const contactModalClose = document.getElementById('contact-modal-close');
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    const openMailBtn = document.getElementById('open-mail-btn');
 
-    menuBtn.addEventListener('click', () => {
-      const isOpen = drawer.classList.toggle('open');
-      menuBtn.classList.toggle('open', isOpen);
-      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    let currentLang = 'tr';
+    let copyTimer = null;
+    let lastFocusedEl = null;
+
+    function openMenu() {
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      menuBtn.classList.add('open');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      menuBtn.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (drawer.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
 
     drawer.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
-        drawer.classList.remove('open');
-        menuBtn.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+        closeMenu();
       });
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        drawer.classList.remove('open');
-        menuBtn.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+    document.addEventListener('click', (e) => {
+      if (drawer.classList.contains('open') && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeMenu();
       }
     });
 
-    function setLang(lang) {
+    // Contact Modal
+    function resetCopyBtn() {
+      if (copyTimer) {
+        clearTimeout(copyTimer);
+        copyTimer = null;
+      }
+      copyEmailBtn.classList.remove('copied');
+      copyEmailBtn.textContent = copyEmailBtn.getAttribute('data-' + currentLang);
+    }
+
+    function openContactModal() {
+      closeMenu();
+      lastFocusedEl = document.activeElement;
+      resetCopyBtn();
+
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = scrollbarWidth + 'px';
+        if (headerEl) headerEl.style.paddingRight = scrollbarWidth + 'px';
+      }
+
+      contactModal.classList.add('open');
+      contactModal.setAttribute('aria-hidden', 'false');
+      copyEmailBtn.focus();
+    }
+
+    function closeContactModal() {
+      if (!contactModal.classList.contains('open')) return;
+      contactModal.classList.remove('open');
+      contactModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+      if (headerEl) headerEl.style.paddingRight = '';
+      resetCopyBtn();
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
+    }
+
+    document.querySelectorAll('[data-contact-trigger]').forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openContactModal();
+      });
+    });
+
+    contactModalClose.addEventListener('click', closeContactModal);
+
+    contactModal.addEventListener('click', (e) => {
+      if (e.target === contactModal) {
+        closeContactModal();
+      }
+    });
+
+    async function copySupportEmail() {
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(SUPPORT_EMAIL);
+          copied = true;
+        } catch (err) {}
+      }
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = SUPPORT_EMAIL;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          copied = true;
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      if (copied) {
+        if (copyTimer) clearTimeout(copyTimer);
+        copyEmailBtn.classList.add('copied');
+        copyEmailBtn.textContent = currentLang === 'en' ? 'Copied ✓' : 'Kopyalandı ✓';
+        copyTimer = setTimeout(() => {
+          copyEmailBtn.classList.remove('copied');
+          copyEmailBtn.textContent = copyEmailBtn.getAttribute('data-' + currentLang);
+          copyTimer = null;
+        }, 2000);
+      }
+    }
+
+    copyEmailBtn.addEventListener('click', copySupportEmail);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (contactModal.classList.contains('open')) {
+          closeContactModal();
+        } else if (drawer.classList.contains('open')) {
+          closeMenu();
+        }
+      }
+    });
+
+    function setLang(lang, persist = true) {
+      currentLang = lang;
       document.documentElement.lang = lang;
       document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('policy-tr').classList.toggle('active', lang === 'tr');
       document.getElementById('policy-en').classList.toggle('active', lang === 'en');
 
-      document.title = lang === 'en'
+      const pageTitle = lang === 'en'
         ? 'Privacy Policy — Endeks'
         : 'Gizlilik Politikası — Endeks';
+      const pageDesc = lang === 'en'
+        ? 'Privacy policy for the Endeks electricity bill comparison and electrical tools app. 100% offline, ad-free, and collects zero personal data.'
+        : 'Endeks elektrik faturası karşılaştırma ve saha aracı uygulaması için gizlilik politikası. %100 internetsiz, reklamsız ve veri toplamaz.';
+
+      document.title = pageTitle;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', pageDesc);
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', pageDesc);
 
       document.querySelectorAll('[data-tr]').forEach(el => {
         el.textContent = el.getAttribute('data-' + lang);
       });
 
-      try { localStorage.setItem('endeks_lang', lang); } catch (e) {}
+      menuBtn.setAttribute('aria-label', lang === 'en' ? 'Menu' : 'Menü');
+      drawer.setAttribute('aria-label', lang === 'en' ? 'Main Menu' : 'Ana Menü');
+      contactModalClose.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Kapat');
+      openMailBtn.href = lang === 'en'
+        ? 'mailto:endeks.support@gmail.com?subject=Endeks%20Support'
+        : 'mailto:endeks.support@gmail.com?subject=Endeks%20Destek';
+
+      if (copyEmailBtn.classList.contains('copied')) {
+        copyEmailBtn.textContent = lang === 'en' ? 'Copied ✓' : 'Kopyalandı ✓';
+      }
+
+      if (persist) {
+        try { localStorage.setItem('endeks_lang', lang); } catch (e) {}
+      }
     }
 
     (function initLang() {
@@ -459,14 +845,109 @@ a:focus-visible {
       const urlLang = params.get('lang');
       const hashLang = window.location.hash.replace('#', '').toLowerCase();
       let saved = null;
-      try { saved = localStorage.getItem('endeks_lang'); } catch (e) {}
-      const browserLang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+      try {
+        const stored = localStorage.getItem('endeks_lang');
+        if (stored === 'tr' || stored === 'en') saved = stored;
+      } catch (e) {}
+      const rawBrowserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+      const browserLang = rawBrowserLang.startsWith('tr') ? 'tr' : 'en';
 
       let finalLang = saved || browserLang;
       if (urlLang === 'en' || urlLang === 'tr') finalLang = urlLang;
       else if (hashLang === 'en' || hashLang === 'tr') finalLang = hashLang;
 
-      setLang(finalLang);
+      setLang(finalLang, false);
+    })();
+
+    // Subtle winter snowfall behind the policy card (active through February; ends March 1)
+    (function initWinterSnow() {
+      const month = new Date().getMonth(); // 11 = Dec, 0 = Jan, 1 = Feb
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas || (month !== 11 && month !== 0 && month !== 1)) {
+        if (canvas) canvas.remove();
+        return;
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let flakes = [];
+      let rafId = null;
+
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -6,
+          r: 0.9 + Math.random() * 1.4,
+          vy: 0.28 + Math.random() * 0.48,
+          drift: 0.14 + Math.random() * 0.24,
+          phase: Math.random() * Math.PI * 2,
+          phaseSpeed: 0.008 + Math.random() * 0.012,
+          alpha: 0.16 + Math.random() * 0.30,
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = width < 640 ? 20 : 38;
+        if (flakes.length === 0) {
+          flakes = Array.from({ length: targetCount }, () => createFlake(true));
+        } else if (flakes.length < targetCount) {
+          while (flakes.length < targetCount) flakes.push(createFlake(true));
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.phaseSpeed;
+          f.y += f.vy;
+          f.x += Math.sin(f.phase) * f.drift;
+
+          if (f.y > height + 8) {
+            flakes[i] = createFlake(false);
+            continue;
+          }
+          if (f.x < -8) f.x = width + 8;
+          else if (f.x > width + 8) f.x = -8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(226, 232, 240, ' + f.alpha.toFixed(2) + ')';
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(render);
+      }
+
+      resize();
+      render();
+
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else if (!rafId) {
+          render();
+        }
+      });
     })();
   </script>
 </body>
