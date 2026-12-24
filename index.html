@@ -1080,11 +1080,11 @@ a:focus-visible {
       reveals.forEach(el => el.classList.add('visible'));
     }
 
-    // Subtle winter snowfall (active through January 31; automatically ends February 1)
+    // Subtle winter snowfall (active through February; automatically ends March 1)
     (function initWinterSnow() {
-      const month = new Date().getMonth(); // 11 = Dec, 0 = Jan
+      const month = new Date().getMonth(); // 11 = Dec, 0 = Jan, 1 = Feb
       const canvas = document.getElementById('snow-canvas');
-      if (!canvas || (month !== 11 && month !== 0)) {
+      if (!canvas || (month !== 11 && month !== 0 && month !== 1)) {
         if (canvas) canvas.remove();
         return;
       }
