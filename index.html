@@ -4,8 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Endeks — Elektrik Faturası & Saha Aracı</title>
-  <meta name="description" content="İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, sayaç nabzı ve elektrikçi saha araçları." />
+  <meta name="description" content="İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, fatura karşılaştırma, sayaç nabzı ve elektrikçi saha araçları." />
+  <link rel="canonical" href="https://endeksapp.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Endeks" />
+  <meta property="og:url" content="https://endeksapp.github.io/" />
+  <meta property="og:title" content="Endeks — Elektrik Faturası & Saha Aracı" />
+  <meta property="og:description" content="İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, fatura karşılaştırma, sayaç nabzı ve elektrikçi saha araçları." />
+  <meta property="og:image" content="https://endeksapp.github.io/app_icon.png" />
   <link rel="icon" type="image/png" href="app_icon.png" />
+  <link rel="apple-touch-icon" href="app_icon.png" />
   <style>
 * {
   box-sizing: border-box;
@@ -21,7 +29,8 @@ body {
 
 /* Sadece Gizlilik Politikası metni ve e-posta adresi kopyalanabilsin */
 .policy-card,
-a.inline-link {
+a.inline-link,
+.contact-email-text {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -42,14 +51,15 @@ a:focus-visible {
       --surface: #0f1626;
       --surface-hover: #151f36;
       --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(250, 204, 21, 0.38);
+      --border-accent: rgba(250, 204, 21, 0.36);
       --text: #f3f6fc;
       --muted: #94a3b8;
       --accent: #facc15;
-      --accent-soft: rgba(250, 204, 21, 0.14);
-      --red-led: #ef4444;
+      --accent-hover: #eab308;
+      --accent-soft: rgba(250, 204, 21, 0.12);
       --green: #10b981;
       --radius: 16px;
+      --header-height: 68px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,6 +72,7 @@ a:focus-visible {
       line-height: 1.6;
       overflow-x: hidden;
       min-height: 100vh;
+      padding-top: var(--header-height);
       display: flex;
       flex-direction: column;
     }
@@ -73,11 +84,20 @@ a:focus-visible {
       transform: translateX(-50%);
       width: 680px;
       height: 420px;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.13) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%);
-      filter: blur(40px);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.09) 0%, rgba(250, 204, 21, 0.02) 48%, transparent 72%);
+      filter: blur(44px);
       pointer-events: none;
       z-index: 0;
       animation: ambientFloat 9s ease-in-out infinite alternate;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
     @keyframes ambientFloat {
@@ -86,10 +106,13 @@ a:focus-visible {
     }
 
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 50;
-      background: rgba(7, 11, 20, 0.78);
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      z-index: 1000;
+      background: rgba(7, 11, 20, 0.84);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -97,8 +120,9 @@ a:focus-visible {
 
     .nav-wrap {
       max-width: 980px;
+      height: 100%;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -121,7 +145,7 @@ a:focus-visible {
       border-radius: 8px;
       object-fit: cover;
       display: block;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
     }
 
     .nav-actions {
@@ -189,16 +213,28 @@ a:focus-visible {
     .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
     .drawer {
-      max-height: 0;
-      overflow: hidden;
-      background: rgba(11, 17, 31, 0.96);
-      border-bottom: 1px solid transparent;
-      transition: max-height 0.3s ease, border-color 0.3s ease;
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(11, 17, 31, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      transform: translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
     }
 
     .drawer.open {
-      max-height: 320px;
-      border-bottom-color: var(--border);
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .drawer-inner {
@@ -228,6 +264,10 @@ a:focus-visible {
       color: var(--accent);
     }
 
+    section[id] {
+      scroll-margin-top: calc(var(--header-height) + 16px);
+    }
+
     main {
       position: relative;
       z-index: 1;
@@ -247,7 +287,7 @@ a:focus-visible {
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
       background: var(--surface);
@@ -257,32 +297,18 @@ a:focus-visible {
       margin-bottom: 22px;
     }
 
-    .led-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--red-led);
-      box-shadow: 0 0 10px var(--red-led);
-      animation: ledBlink 1.8s infinite ease-in-out;
-    }
-
-    @keyframes ledBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      45% { opacity: 0.25; transform: scale(0.82); }
-      55% { opacity: 1; transform: scale(1.15); }
+    .pill-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+      display: block;
     }
 
     h1 {
+      color: #f8fafc;
       font-size: clamp(2rem, 5vw, 3.2rem);
       line-height: 1.15;
       letter-spacing: -0.03em;
       margin-bottom: 18px;
-    }
-
-    .gradient-text {
-      background: linear-gradient(90deg, #fef08a, #facc15, #34d399);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
 
     .hero p {
@@ -313,12 +339,23 @@ a:focus-visible {
     .btn-primary {
       background: var(--accent);
       color: #070b14;
-      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.22);
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.18);
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(250, 204, 21, 0.36);
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.28);
+    }
+
+    .btn-arrow {
+      flex-shrink: 0;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover .btn-arrow {
+      transform: translate(2px, -2px);
     }
 
     .btn-secondary {
@@ -392,8 +429,11 @@ a:focus-visible {
       color: var(--accent);
       display: grid;
       place-items: center;
-      font-size: 1.2rem;
       margin-bottom: 14px;
+    }
+
+    .card-icon svg {
+      display: block;
     }
 
     .card h3 {
@@ -457,18 +497,179 @@ a:focus-visible {
       color: var(--accent);
     }
 
+    /* Contact Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(4, 7, 15, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    .modal-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .contact-email-box {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .contact-email-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-btn-primary,
+    .modal-btn-secondary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .modal-btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.18);
+    }
+
+    .modal-btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(250, 204, 21, 0.28);
+    }
+
+    .modal-btn-primary.copied {
+      background: var(--green);
+      color: #052e1e;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .modal-btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .modal-btn-secondary:hover {
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .bg-glow, .led-dot { animation: none; }
+      .bg-glow { animation: none; }
+      #snow-canvas { display: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
+      .drawer, .modal-backdrop, .modal-card, .btn-arrow { transition: none; }
     }
   </style>
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <header>
     <div class="nav-wrap">
-      <a href="index.html" class="brand">
+      <a href="/" class="brand">
         <img src="app_icon.png" alt="Endeks" class="brand-img" />
         <span>Endeks</span>
       </a>
@@ -479,50 +680,58 @@ a:focus-visible {
           <button id="btn-en" class="lang-btn" type="button" onclick="setLang('en')">EN</button>
         </div>
 
-        <button id="menu-btn" class="menu-btn" type="button" aria-label="Menü" aria-expanded="false">
+        <button id="menu-btn" class="menu-btn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="drawer">
           <span></span>
           <span></span>
           <span></span>
         </button>
       </div>
     </div>
-
-    <nav id="drawer" class="drawer" aria-label="Ana Menü">
-      <div class="drawer-inner">
-        <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
-        <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
-        <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'de Görüntüle ↗" data-en="View on Google Play ↗">Google Play'de Görüntüle ↗</a>
-        <a href="mailto:endeks.support@gmail.com" data-tr="İletişim" data-en="Contact">İletişim</a>
-      </div>
-    </nav>
   </header>
+
+  <nav id="drawer" class="drawer" aria-label="Ana Menü" aria-hidden="true">
+    <div class="drawer-inner">
+      <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
+      <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
+      <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'de Görüntüle ↗" data-en="View on Google Play ↗">Google Play'de Görüntüle ↗</a>
+      <a href="mailto:endeks.support@gmail.com" data-contact-trigger data-tr="İletişim" data-en="Contact">İletişim</a>
+    </div>
+  </nav>
 
   <main>
     <section class="hero reveal visible">
       <div class="status-pill">
-        <span class="led-dot" aria-hidden="true"></span>
+        <svg class="pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
         <span data-tr="%100 İnternetsiz • Reklamsız • Kayıt Yok" data-en="100% Offline • Ad-Free • No Sign-Up">%100 İnternetsiz • Reklamsız • Kayıt Yok</span>
       </div>
 
       <h1>
         <span data-tr="Elektrik Faturanı ve" data-en="Control Your Electricity">Elektrik Faturanı ve</span><br />
-        <span class="gradient-text" data-tr="Tüketimini Saniyeler İçinde Çöz." data-en="Bill & Meter in Seconds.">Tüketimini Saniyeler İçinde Çöz.</span>
+        <span data-tr="Tüketimini Saniyeler İçinde Çöz." data-en="Bill & Meter in Seconds.">Tüketimini Saniyeler İçinde Çöz.</span>
       </h1>
 
-      <p data-tr="Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura otopsisi ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında."
-         data-en="Instant Watt measurement from meter LED pulses, annual consumption tracking, bill breakdown, and practical electrical field tools in one fast Android app.">
-        Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura otopsisi ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında.
+      <p data-tr="Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura karşılaştırma ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında."
+         data-en="Instant Watt measurement from meter LED pulses, annual consumption tracking, bill comparison, and practical electrical field tools in one fast Android app.">
+        Sayaç LED ışığından anlık Watt ölçümü, 3.000 kWh yıllık sınır takibi, fatura karşılaştırma ve pratik elektrikçi saha araçları tek bir hızlı Android uygulamasında.
       </p>
 
       <div class="cta-row">
-        <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener" data-tr="Google Play'den İndir" data-en="Get it on Google Play">Google Play'den İndir</a>
+        <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener">
+          <span data-tr="Google Play'den İndir" data-en="Get it on Google Play">Google Play'den İndir</span>
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7" />
+            <polyline points="8 7 17 7 17 16" />
+          </svg>
+        </a>
         <a class="btn-secondary" href="#ozellikler" data-tr="Özellikleri İncele" data-en="Explore Features">Özellikleri İncele</a>
       </div>
 
       <div class="trust-strip">
         <span class="trust-chip" data-tr="Veri Toplamaz" data-en="Zero Data Collection">Veri Toplamaz</span>
         <span class="trust-chip" data-tr="Hızlı & Hafif" data-en="Fast & Lightweight">Hızlı & Hafif</span>
-        <span class="trust-chip" data-tr="TR / EN Destekli" data-en="TR / EN Support">TR / EN Destekli</span>
+        <span class="trust-chip" data-tr="7 Dil Destekli" data-en="7 Languages">7 Dil Destekli</span>
       </div>
     </section>
 
@@ -534,7 +743,11 @@ a:focus-visible {
 
       <div class="grid">
         <div class="card reveal">
-          <div class="card-icon">🔴</div>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
           <h3 data-tr="Sayaç Nabzı" data-en="Meter Pulse">Sayaç Nabzı</h3>
           <p data-tr="Dijital sayacın kırmızı LED ışığına birkaç kez dokunarak evdeki anlık Watt tüketimini ve saatlik maliyeti ölç."
              data-en="Tap along with your digital meter's red LED pulse to measure live Watt consumption and hourly cost.">
@@ -543,7 +756,14 @@ a:focus-visible {
         </div>
 
         <div class="card reveal">
-          <div class="card-icon">📊</div>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M7 16v-4" />
+              <path d="M12 16V8" />
+              <path d="M17 16v-6" />
+            </svg>
+          </div>
           <h3 data-tr="Fatura & Kademe Radarı" data-en="Bill & Tier Radar">Fatura & Kademe Radarı</h3>
           <p data-tr="Aylık faturanı, 1. ve 2. kademe geçişlerini ve yıllık 3.000 kWh sınırına ne kadar yakın olduğunu anında gör."
              data-en="Simulate monthly bills, tier thresholds, and compare month-over-month usage differences clearly.">
@@ -552,7 +772,11 @@ a:focus-visible {
         </div>
 
         <div class="card reveal">
-          <div class="card-icon">🧰</div>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </div>
           <h3 data-tr="Elektrikçi Saha Araçları" data-en="Electrical Field Tools">Elektrikçi Saha Araçları</h3>
           <p data-tr="Kablo kesiti ve gerilim düşümü (mm²/AWG), priz/sigorta yükü, akü çalışma süresi ve Ohm kanunu hesapları."
              data-en="Wire gauge & voltage drop (mm²/AWG), breaker/socket load, battery runtime, and Ohm's law calculators.">
@@ -561,7 +785,12 @@ a:focus-visible {
         </div>
 
         <div class="card reveal">
-          <div class="card-icon">🔒</div>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
           <h3 data-tr="Tam Gizlilik" data-en="Complete Privacy">Tam Gizlilik</h3>
           <p data-tr="İnternet bağlantısı istemez, reklam göstermez ve tüm hesaplamalar yalnızca kendi telefonunda kalır."
              data-en="Works fully offline with zero ads and zero tracking. Everything stays strictly on your device.">
@@ -580,61 +809,260 @@ a:focus-visible {
         <a href="#ozellikler" data-tr="Özellikler" data-en="Features">Özellikler</a>
         <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
         <a href="https://play.google.com/store/apps/details?id=com.endeksapp.kwh" target="_blank" rel="noopener">Google Play</a>
-        <a href="mailto:endeks.support@gmail.com" data-tr="İletişim" data-en="Contact">İletişim</a>
+        <a href="mailto:endeks.support@gmail.com" data-contact-trigger data-tr="İletişim" data-en="Contact">İletişim</a>
       </div>
     </div>
   </footer>
 
+  <div id="contact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="contact-modal-title" class="modal-title" data-tr="İletişim & Destek" data-en="Contact & Support">İletişim & Destek</h2>
+        <button id="contact-modal-close" class="modal-close" type="button" aria-label="Kapat">×</button>
+      </div>
+      <p class="modal-desc"
+         data-tr="Sorularınız, geri bildirimleriniz veya destek talepleriniz için bize doğrudan e-posta gönderebilirsiniz."
+         data-en="Send us an email directly for questions, feedback, or support requests.">
+        Sorularınız, geri bildirimleriniz veya destek talepleriniz için bize doğrudan e-posta gönderebilirsiniz.
+      </p>
+      <div class="contact-email-box">
+        <span class="contact-email-text">endeks.support@gmail.com</span>
+      </div>
+      <div class="modal-actions">
+        <button id="copy-email-btn" class="modal-btn-primary" type="button"
+                data-tr="E-posta Adresini Kopyala" data-en="Copy Email Address">E-posta Adresini Kopyala</button>
+        <a id="open-mail-btn" class="modal-btn-secondary" href="mailto:endeks.support@gmail.com?subject=Endeks%20Destek"
+           data-tr="E-posta Uygulamasında Aç" data-en="Open in Mail App">E-posta Uygulamasında Aç</a>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const SUPPORT_EMAIL = 'endeks.support@gmail.com';
+    const headerEl = document.querySelector('header');
     const menuBtn = document.getElementById('menu-btn');
     const drawer = document.getElementById('drawer');
+    const contactModal = document.getElementById('contact-modal');
+    const contactModalClose = document.getElementById('contact-modal-close');
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    const openMailBtn = document.getElementById('open-mail-btn');
 
-    menuBtn.addEventListener('click', () => {
-      const isOpen = drawer.classList.toggle('open');
-      menuBtn.classList.toggle('open', isOpen);
-      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    let currentLang = 'tr';
+    let copyTimer = null;
+    let lastFocusedEl = null;
+
+    function openMenu() {
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      menuBtn.classList.add('open');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      menuBtn.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (drawer.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
 
     drawer.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
-        drawer.classList.remove('open');
-        menuBtn.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+        closeMenu();
       });
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        drawer.classList.remove('open');
-        menuBtn.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+    document.addEventListener('click', (e) => {
+      if (drawer.classList.contains('open') && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeMenu();
       }
     });
 
-    function setLang(lang) {
+    // Smooth anchor scrolling with exact fixed-header offset
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+
+        e.preventDefault();
+        closeMenu();
+
+        const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 68;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        window.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: prefersReduced ? 'auto' : 'smooth'
+        });
+      });
+    });
+
+    // Contact Modal
+    function resetCopyBtn() {
+      if (copyTimer) {
+        clearTimeout(copyTimer);
+        copyTimer = null;
+      }
+      copyEmailBtn.classList.remove('copied');
+      copyEmailBtn.textContent = copyEmailBtn.getAttribute('data-' + currentLang);
+    }
+
+    function openContactModal() {
+      closeMenu();
+      lastFocusedEl = document.activeElement;
+      resetCopyBtn();
+
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = scrollbarWidth + 'px';
+        if (headerEl) headerEl.style.paddingRight = scrollbarWidth + 'px';
+      }
+
+      contactModal.classList.add('open');
+      contactModal.setAttribute('aria-hidden', 'false');
+      copyEmailBtn.focus();
+    }
+
+    function closeContactModal() {
+      if (!contactModal.classList.contains('open')) return;
+      contactModal.classList.remove('open');
+      contactModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+      if (headerEl) headerEl.style.paddingRight = '';
+      resetCopyBtn();
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
+    }
+
+    document.querySelectorAll('[data-contact-trigger]').forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openContactModal();
+      });
+    });
+
+    contactModalClose.addEventListener('click', closeContactModal);
+
+    contactModal.addEventListener('click', (e) => {
+      if (e.target === contactModal) {
+        closeContactModal();
+      }
+    });
+
+    async function copySupportEmail() {
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(SUPPORT_EMAIL);
+          copied = true;
+        } catch (err) {}
+      }
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = SUPPORT_EMAIL;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          copied = true;
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      if (copied) {
+        if (copyTimer) clearTimeout(copyTimer);
+        copyEmailBtn.classList.add('copied');
+        copyEmailBtn.textContent = currentLang === 'en' ? 'Copied ✓' : 'Kopyalandı ✓';
+        copyTimer = setTimeout(() => {
+          copyEmailBtn.classList.remove('copied');
+          copyEmailBtn.textContent = copyEmailBtn.getAttribute('data-' + currentLang);
+          copyTimer = null;
+        }, 2000);
+      }
+    }
+
+    copyEmailBtn.addEventListener('click', copySupportEmail);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (contactModal.classList.contains('open')) {
+          closeContactModal();
+        } else if (drawer.classList.contains('open')) {
+          closeMenu();
+        }
+      }
+    });
+
+    function setLang(lang, persist = true) {
+      currentLang = lang;
       document.documentElement.lang = lang;
       document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
 
-      document.title = lang === 'en'
+      const pageTitle = lang === 'en'
         ? 'Endeks — Electricity Bill & Electrical Tools'
         : 'Endeks — Elektrik Faturası & Saha Aracı';
+      const pageDesc = lang === 'en'
+        ? 'Offline, ad-free electricity bill calculator, bill comparison, meter pulse reader, and electrical field tools for Android.'
+        : 'İnternetsiz, reklamsız ve ücretsiz elektrik faturası hesaplama, fatura karşılaştırma, sayaç nabzı ve elektrikçi saha araçları.';
+
+      document.title = pageTitle;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', pageDesc);
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', pageDesc);
 
       document.querySelectorAll('[data-tr]').forEach(el => {
         el.textContent = el.getAttribute('data-' + lang);
       });
 
-      try { localStorage.setItem('endeks_lang', lang); } catch (e) {}
+      menuBtn.setAttribute('aria-label', lang === 'en' ? 'Menu' : 'Menü');
+      drawer.setAttribute('aria-label', lang === 'en' ? 'Main Menu' : 'Ana Menü');
+      contactModalClose.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Kapat');
+      openMailBtn.href = lang === 'en'
+        ? 'mailto:endeks.support@gmail.com?subject=Endeks%20Support'
+        : 'mailto:endeks.support@gmail.com?subject=Endeks%20Destek';
+
+      if (copyEmailBtn.classList.contains('copied')) {
+        copyEmailBtn.textContent = lang === 'en' ? 'Copied ✓' : 'Kopyalandı ✓';
+      }
+
+      if (persist) {
+        try { localStorage.setItem('endeks_lang', lang); } catch (e) {}
+      }
     }
 
     (function initLang() {
       const params = new URLSearchParams(window.location.search);
       const urlLang = params.get('lang');
       let saved = null;
-      try { saved = localStorage.getItem('endeks_lang'); } catch (e) {}
-      const browserLang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+      try {
+        const stored = localStorage.getItem('endeks_lang');
+        if (stored === 'tr' || stored === 'en') saved = stored;
+      } catch (e) {}
+      const rawBrowserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+      const browserLang = rawBrowserLang.startsWith('tr') ? 'tr' : 'en';
       const finalLang = (urlLang === 'en' || urlLang === 'tr') ? urlLang : (saved || browserLang);
-      setLang(finalLang);
+      setLang(finalLang, false);
     })();
 
     const reveals = document.querySelectorAll('.reveal');
@@ -651,6 +1079,97 @@ a:focus-visible {
     } else {
       reveals.forEach(el => el.classList.add('visible'));
     }
+
+    // Subtle winter snowfall (active through January 31; automatically ends February 1)
+    (function initWinterSnow() {
+      const month = new Date().getMonth(); // 11 = Dec, 0 = Jan
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas || (month !== 11 && month !== 0)) {
+        if (canvas) canvas.remove();
+        return;
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let flakes = [];
+      let rafId = null;
+
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -6,
+          r: 0.9 + Math.random() * 1.4,
+          vy: 0.28 + Math.random() * 0.48,
+          drift: 0.14 + Math.random() * 0.24,
+          phase: Math.random() * Math.PI * 2,
+          phaseSpeed: 0.008 + Math.random() * 0.012,
+          alpha: 0.16 + Math.random() * 0.32,
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = width < 640 ? 24 : 42;
+        if (flakes.length === 0) {
+          flakes = Array.from({ length: targetCount }, () => createFlake(true));
+        } else if (flakes.length < targetCount) {
+          while (flakes.length < targetCount) flakes.push(createFlake(true));
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.phaseSpeed;
+          f.y += f.vy;
+          f.x += Math.sin(f.phase) * f.drift;
+
+          if (f.y > height + 8) {
+            flakes[i] = createFlake(false);
+            continue;
+          }
+          if (f.x < -8) f.x = width + 8;
+          else if (f.x > width + 8) f.x = -8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(226, 232, 240, ' + f.alpha.toFixed(2) + ')';
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(render);
+      }
+
+      resize();
+      render();
+
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else if (!rafId) {
+          render();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
